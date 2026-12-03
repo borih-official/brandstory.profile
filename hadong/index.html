@@ -211,6 +211,7 @@ body.cha .greets,body.cha .say,body.cha .mine,body.cha .labels,body.cha .side,bo
 .pass-t{font-family:'Noto Serif KR',serif;font-size:15px;font-weight:400;margin:2px 0 6px;color:#2c2b28}
 .pass-go{display:block;text-align:center;margin-top:6px;font-size:12.5px;color:#5d7a5a;text-decoration:underline;text-underline-offset:3px}
 .pass-g{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}.stamp svg{display:block;width:100%;max-width:140px;margin:0 auto;height:auto}
+.pass-n{font-family:'Noto Serif KR',serif;font-size:11px;line-height:1.55;color:#8c7b6b;text-align:center;margin:6px 4px 0;padding-top:6px;border-top:1px dashed rgba(168,152,96,.45)}
 .pass-f{font-family:'Noto Serif KR',serif;font-size:11px;color:#8c7b6b;text-align:center;margin-top:4px}
 .gb-mine{font-family:var(--f-ui);font-size:12px;line-height:1.7;color:var(--ink-mid);background:rgba(243,239,230,.06);border-radius:12px;padding:10px 12px}
 .gb-mine b{color:var(--barley);font-weight:500}
@@ -390,7 +391,7 @@ const NEXT_PLACE='';                                    // e.g. '호미곶' once
 const NEXT_URL='';                                      // e.g. 'https://borih-official.github.io/homigot/'
 // the BORIH tea rooms: each one has a way to the others in the yard, and a stamp in the pilgrimage passport (내 기록)
 const ROOMS=[{place:'정동진',url:'https://borih-official.github.io/jeongdongjin/',sub:'동해 일출',ink:'#4f6a80',icon:'sea'},
-             {place:'하동',url:'https://borih-official.github.io/hadong/',sub:'지리산 일출',ink:'#5d7a5a',icon:'hill'}];
+             {place:'하동',url:'https://borih.kr/hadong/',sub:'지리산 일출',ink:'#5d7a5a',icon:'hill'}];
 const OTHER=ROOMS.filter(r=>r.place!==PLACE);
 // '이 차 구매하기': while seated at a tea table, a small button opens the shop page of the tea being brewed (new tab).
 // Leave an address empty and that tea shows no button.
@@ -822,7 +823,7 @@ const roomGate=(()=>{if(!OTHER.length)return{board:null,ask(){},go(){},tick(){}}
   draw();try{document.fonts.ready.then(draw)}catch(e){}
   const board=new THREE.Mesh(new THREE.PlaneGeometry(1.2,.4),new THREE.MeshStandardMaterial({map:tex,transparent:true,alphaTest:.5,side:THREE.DoubleSide,emissive:C('#ffffff'),emissiveMap:tex,emissiveIntensity:.35,roughness:.9}));
   board.position.set(.5,1.22,.06);board.castShadow=true;g.add(board);
-  function go(){try{room&&room.bye&&room.bye()}catch(e){}location.href=R0.url}
+  function go(){try{room&&room.bye&&room.bye()}catch(e){}location.href=roomUrl(R0.url)}
   function ask(){if(!tipSay)return;tipSay(`<b>${esc(R0.place)} 보리 차실</b>로 건너갈까요?<small>${esc(R0.sub)} · 이름과 머리 위 꽃, 순례 여권은 그대로 따라가요. 방석은 내어 드려요.</small><button class="btn main tip-go" id="tipRoom" type="button">건너가기</button>`,9000);
     setTimeout(()=>{const b=document.getElementById('tipRoom');if(b)b.onclick=e=>{e.stopPropagation();go()}},0)}
   const gb=document.getElementById('goRoom');if(gb){gb.hidden=false;gb.textContent=R0.place+' 보리 차실로 건너가기';gb.onclick=go}
@@ -2595,7 +2596,16 @@ const dayKey=t=>{const d=kst(t);return `${d.getUTCFullYear()}-${p2(d.getUTCMonth
 const REC=(()=>{let r=store.get('rec');if(!r||typeof r!=='object')r={};
   r.days=Array.isArray(r.days)?r.days.filter(d=>typeof d==='string'&&/^\d{4}-\d\d-\d\d$/.test(d)).slice(-400):[];
   r.cups=r.cups&&typeof r.cups==='object'?r.cups:{};r.stamps=r.stamps&&typeof r.stamps==='object'?r.stamps:{};r.today=r.today&&typeof r.today==='object'&&typeof r.today.d==='string'?{d:r.today.d,n:Math.max(0,+r.today.n|0)}:{d:'',n:0};return r})();
-const saveRec=()=>store.set('rec',REC);
+const PASS=()=>{try{const p=JSON.parse(localStorage.getItem('bm.passport'));return p&&typeof p==='object'?p:{}}catch(e){return{}}};
+{const p=PASS();for(const k of Object.keys(p).slice(0,20)){const d=p[k];if(typeof d==='string'&&/^\d{4}-\d\d-\d\d$/.test(d)&&(!REC.stamps[k]||d<REC.stamps[k]))REC.stamps[k]=d}}
+const saveRec=()=>{store.set('rec',REC);try{const p=PASS();for(const k of Object.keys(REC.stamps))if(!p[k]||REC.stamps[k]<p[k])p[k]=REC.stamps[k];localStorage.setItem('bm.passport',JSON.stringify(p))}catch(e){}};
+/* 순례 도장 carried between rooms: the rooms live on different addresses (borih.kr / github.io), whose browser storage is separate,
+   so walking across hands over the stamps and the name in the link; the room you arrive in adds what it lacks, then tidies the address */
+const roomUrl=u=>{try{return u+'#bm='+encodeURIComponent(JSON.stringify({s:REC.stamps,n:store.get('nick')||''}))}catch(e){return u}};
+(()=>{const m=location.hash.match(/[#&]bm=([^&]+)/);if(!m)return;try{const o=JSON.parse(decodeURIComponent(m[1]));
+  if(o&&o.s&&typeof o.s==='object')for(const k of Object.keys(o.s).slice(0,20)){const v=o.s[k];if(typeof k==='string'&&k.length<=12&&typeof v==='string'&&/^\d{4}-\d\d-\d\d$/.test(v)&&(!REC.stamps[k]||v<REC.stamps[k]))REC.stamps[k]=v}
+  if(o&&typeof o.n==='string'&&o.n.trim()&&!store.get('nick'))store.set('nick',o.n.trim().slice(0,12));saveRec()}catch(e){}
+  try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}})();
 function markVisit(){const d=dayKey(Date.now()),fresh=REC.days[REC.days.length-1]!==d;if(fresh)REC.days.push(d);if(!REC.stamps[PLACE])REC.stamps[PLACE]=d;saveRec();return fresh}
 function countCup(){const k=TEAS.some(t=>t.k===me.tea)?me.tea:TEAS[0].k;REC.cups[k]=(+REC.cups[k]||0)+1;const d=dayKey(Date.now());if(REC.today.d!==d)REC.today={d,n:0};REC.today.n++;saveRec();pourCup(k)}
 // 첫 날, 두 번째 날 … 열 번째 날, then 11번째 날
@@ -2614,8 +2624,8 @@ function stampSvg(r,date,i){const ink=r.ink||'#8c7b6b',id='arc'+i,rot=[-9,7,-4,1
 function passport(){const places=ROOMS.map(r=>r.place),extra=Object.keys(REC.stamps).filter(k=>!places.includes(k)).map(k=>({place:k,sub:'',ink:'#8c7b6b',icon:'hill'}));
   const all=[...ROOMS,...extra],got=all.filter(r=>REC.stamps[r.place]).length;
   return `<div class="pass"><div class="pass-h"><span>BORIH · PASSPORT</span><span>${got} / ${all.length}</span></div><div class="pass-t">해돋이 순례 여권</div>
-    <div class="pass-g">${all.map((r,i)=>`<div class="stamp">${stampSvg(r,REC.stamps[r.place],i)}${!REC.stamps[r.place]&&r.url&&r.place!==PLACE?`<a class="pass-go" href="${esc(r.url)}">${esc(r.place)} 차실 방문해 보기 →</a>`:''}</div>`).join('')}</div>
-    <div class="pass-f">차실에 처음 들어온 날 도장이 찍혀요</div></div>`}
+    <div class="pass-g">${all.map((r,i)=>`<div class="stamp">${stampSvg(r,REC.stamps[r.place],i)}${!REC.stamps[r.place]&&r.url&&r.place!==PLACE?`<a class="pass-go" href="${esc(roomUrl(r.url))}">${esc(r.place)} 차실 방문해 보기 →</a>`:''}</div>`).join('')}</div>
+    <div class="pass-f">차실에 처음 들어온 날 도장이 찍혀요</div>${got<all.length?`<div class="pass-n">다른 차실에 따로 들어가 찍은 도장은 여기 바로 보이지 않아요. 위의 '방문해 보기'로 한 번 건너가면 두 차실 도장이 서로 채워져요.</div>`:''}</div>`}
 function recSummary(){const n=REC.days.length,todayN=REC.today.d===dayKey(Date.now())?REC.today.n:0,allN=TEAS.reduce((a,t)=>a+(+REC.cups[t.k]||0),0),cups=TEAS.filter(t=>+REC.cups[t.k]>0).map(t=>`${t.n} ${REC.cups[t.k]}잔`).join(' · ');
   const st=Object.keys(REC.stamps).map(k=>`${esc(k)} ${esc(String(REC.stamps[k]).slice(5).replace('-','.'))}`).join(' · ');
   const drunk=Math.floor(me.sips/SIPS_PER_CUP),steps=[[BUD_AT,'꽃봉오리'],[BLOOM_AT,'금빛 꽃'],[DUSK_AT,'노을빛 꽃'],[DAWN_AT,'새벽빛 꽃'],[EAR_AT,'이삭']];
@@ -3017,7 +3027,7 @@ let sbOne=null;function sbClient(){if(sbOne)return sbOne;if(!window.supabase)ret
   try{sbOne=window.supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false},realtime:{params:{eventsPerSecond:10}}})}catch(e){sbOne=null}return sbOne}
 const SB_URL='https://tckghakjphopeqyuncyd.supabase.co',SB_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InRja2doYWtqcGhvcGVxeXVuY3lkIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTM2MTA3OTUsImV4cCI6MjEwOTE4Njc5NX0.Fb9voUGZXIXlXY2Q8uTDxCNjwJmRpsNr9lh7CxqPSSo',ROOM_NAME='borih-morning-hadong';
 const myKey=(()=>{let k=store.get('id');if(!k){k='v'+Math.random().toString(36).slice(2,10)+Date.now().toString(36).slice(-4);store.set('id',k)}return k+'-'+Math.random().toString(36).slice(2,6)})();
-const APP_V='43';
+const APP_V='47';
 $('ver').textContent='v'+APP_V;
 function connectRoom(){
   // Presence only says who is here (tracked once per connection). Everything else rides broadcasts:
