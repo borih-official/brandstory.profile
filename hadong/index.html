@@ -212,6 +212,7 @@ body.cha .greets,body.cha .say,body.cha .mine,body.cha .labels,body.cha .side,bo
 .pass-go{display:block;text-align:center;margin-top:6px;font-size:12.5px;color:#5d7a5a;text-decoration:underline;text-underline-offset:3px}
 .pass-g{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}.stamp svg{display:block;width:100%;max-width:140px;margin:0 auto;height:auto}
 .pass-n{font-family:'Noto Serif KR',serif;font-size:11px;line-height:1.55;color:#8c7b6b;text-align:center;margin:6px 4px 0;padding-top:6px;border-top:1px dashed rgba(168,152,96,.45)}
+.pass-move{display:block;margin:10px 0 2px;padding:11px 14px;border-radius:10px;text-align:center;text-decoration:none;background:var(--ink,#5d7a5a);color:#faf8f4;font-family:'Noto Serif KR',serif;font-size:14px;letter-spacing:.03em}.pass-move small{display:block;margin-top:2px;font-size:11px;opacity:.8}
 .pass-f{font-family:'Noto Serif KR',serif;font-size:11px;color:#8c7b6b;text-align:center;margin-top:4px}
 .gb-mine{font-family:var(--f-ui);font-size:12px;line-height:1.7;color:var(--ink-mid);background:rgba(243,239,230,.06);border-radius:12px;padding:10px 12px}
 .gb-mine b{color:var(--barley);font-weight:500}
@@ -2624,8 +2625,8 @@ function stampSvg(r,date,i){const ink=r.ink||'#8c7b6b',id='arc'+i,rot=[-9,7,-4,1
 function passport(){const places=ROOMS.map(r=>r.place),extra=Object.keys(REC.stamps).filter(k=>!places.includes(k)).map(k=>({place:k,sub:'',ink:'#8c7b6b',icon:'hill'}));
   const all=[...ROOMS,...extra],got=all.filter(r=>REC.stamps[r.place]).length;
   return `<div class="pass"><div class="pass-h"><span>BORIH · PASSPORT</span><span>${got} / ${all.length}</span></div><div class="pass-t">해돋이 순례 여권</div>
-    <div class="pass-g">${all.map((r,i)=>`<div class="stamp">${stampSvg(r,REC.stamps[r.place],i)}${!REC.stamps[r.place]&&r.url&&r.place!==PLACE?`<a class="pass-go" href="${esc(roomUrl(r.url))}">${esc(r.place)} 차실 방문해 보기 →</a>`:''}</div>`).join('')}</div>
-    <div class="pass-f">차실에 처음 들어온 날 도장이 찍혀요</div>${got<all.length?`<div class="pass-n">다른 차실에 따로 들어가 찍은 도장은 여기 바로 보이지 않아요. 위의 '방문해 보기'로 한 번 건너가면 두 차실 도장이 서로 채워져요.</div>`:''}</div>`}
+    <div class="pass-g">${all.map((r,i)=>`<div class="stamp">${stampSvg(r,REC.stamps[r.place],i)}</div>`).join('')}</div>
+    <div class="pass-f">차실에 처음 들어온 날 도장이 찍혀요</div>${got<all.length?`<div class="pass-n">다른 차실에 따로 들어가 찍은 도장은 여기 바로 보이지 않아요. 아래 건너가기 버튼으로 한 번 다녀오면 두 차실 도장이 서로 채워져요.</div>`:''}</div>${ROOMS.filter(r=>r.url&&r.place!==PLACE).map(r=>`<a class="pass-move" style="--ink:${esc(r.ink)}" href="${esc(roomUrl(r.url))}">${esc(r.place)} 보리 차실로 건너가기 →<small>${esc(r.sub)}${REC.stamps[r.place]?'':' · 아직 도장이 없어요'}</small></a>`).join('')}`}
 function recSummary(){const n=REC.days.length,todayN=REC.today.d===dayKey(Date.now())?REC.today.n:0,allN=TEAS.reduce((a,t)=>a+(+REC.cups[t.k]||0),0),cups=TEAS.filter(t=>+REC.cups[t.k]>0).map(t=>`${t.n} ${REC.cups[t.k]}잔`).join(' · ');
   const st=Object.keys(REC.stamps).map(k=>`${esc(k)} ${esc(String(REC.stamps[k]).slice(5).replace('-','.'))}`).join(' · ');
   const drunk=Math.floor(me.sips/SIPS_PER_CUP),steps=[[BUD_AT,'꽃봉오리'],[BLOOM_AT,'금빛 꽃'],[DUSK_AT,'노을빛 꽃'],[DAWN_AT,'새벽빛 꽃'],[EAR_AT,'이삭']];
@@ -3027,7 +3028,7 @@ let sbOne=null;function sbClient(){if(sbOne)return sbOne;if(!window.supabase)ret
   try{sbOne=window.supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false},realtime:{params:{eventsPerSecond:10}}})}catch(e){sbOne=null}return sbOne}
 const SB_URL='https://tckghakjphopeqyuncyd.supabase.co',SB_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InRja2doYWtqcGhvcGVxeXVuY3lkIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTM2MTA3OTUsImV4cCI6MjEwOTE4Njc5NX0.Fb9voUGZXIXlXY2Q8uTDxCNjwJmRpsNr9lh7CxqPSSo',ROOM_NAME='borih-morning-hadong';
 const myKey=(()=>{let k=store.get('id');if(!k){k='v'+Math.random().toString(36).slice(2,10)+Date.now().toString(36).slice(-4);store.set('id',k)}return k+'-'+Math.random().toString(36).slice(2,6)})();
-const APP_V='47';
+const APP_V='48';
 $('ver').textContent='v'+APP_V;
 function connectRoom(){
   // Presence only says who is here (tracked once per connection). Everything else rides broadcasts:
