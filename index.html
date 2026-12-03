@@ -2531,6 +2531,13 @@ section {
   font-family: var(--font-ko); font-size: 15px; font-weight: 400; letter-spacing: .08em;
   color: var(--morning-deep); margin-top: 10px;
 }
+.tearoom-beta {
+  margin-top: 12px; font-family: var(--font-ko); font-size: 12px; font-weight: 400;
+  letter-spacing: .04em; color: var(--teal-dust);
+}
+.tearoom-beta::before { content: 'BETA'; font-family: var(--font-brand); font-size: 9px; font-weight: 600; letter-spacing: .18em; color: #fff; background: var(--teal-dust); padding: 2px 7px; border-radius: 2px; margin-right: 8px; vertical-align: 1px; }
+.tearoom-beta--spacer { visibility: hidden; }
+@media (max-width: 900px) { .tearoom-beta--spacer { display: none; } }
 /* 인라인 링크 */
 .pb-inline-link { border-bottom-color: var(--morning); }
 
@@ -3261,13 +3268,15 @@ section {
         <p class="tearoom-en">Jeongdongjin · Sunrise by the East Sea</p>
         <p class="tearoom-desc">동해의 해가 가장 먼저 닿는 바닷가 차실. 찻자리에 앉아 차를 우리고, 함께 마신 잔을 하나씩 기록으로 남깁니다.</p>
         <a class="tearoom-btn" href="https://borih-official.github.io/jeongdongjin/" target="_blank" rel="noopener">차실 들어가기 <span aria-hidden="true">→</span></a>
+        <p class="tearoom-beta tearoom-beta--spacer" aria-hidden="true">&nbsp;</p>
       </div>
-      <div class="tearoom-card tearoom-card--soon reveal reveal-delay-1">
-        <span class="tearoom-badge">Tearoom 02 · Coming Soon</span>
+      <div class="tearoom-card reveal reveal-delay-1">
+        <span class="tearoom-badge">Tearoom 02 · Beta</span>
         <h3 class="tearoom-name">하동 보리 차실</h3>
         <p class="tearoom-en">Hadong · Hanok Pavilion under Jirisan</p>
         <p class="tearoom-desc">화개골 언덕의 한옥 누마루. 대청마루를 열면 지리산 능선 사이로 해가 떠오르고, 계단 아래로 차밭 산책길이 이어집니다.</p>
-        <span class="tearoom-btn tearoom-btn--soon" aria-disabled="true">곧 열려요</span>
+        <a class="tearoom-btn" href="https://borih.kr/hadong/" target="_blank" rel="noopener">차실 들어가기 <span aria-hidden="true">→</span></a>
+        <p class="tearoom-beta">베타 버전 · 지금 함께 다듬어 가고 있어요</p>
       </div>
     </div>
   </div>
@@ -3388,4 +3397,4 @@ section {
 })();
 </script>
 </body>
-</html>                                                                                    
+</html>������������������������������������������������������������������������������������
